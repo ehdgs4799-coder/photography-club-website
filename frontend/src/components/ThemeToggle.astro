@@ -1,0 +1,38 @@
+<div role="group" aria-label="화면 테마" class="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--surface)] p-1">
+  <button type="button" data-theme-option="light" aria-label="라이트 모드" aria-pressed="false" class="theme-button flex h-8 w-8 items-center justify-center rounded-full transition-colors" title="라이트 모드">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </svg>
+  </button>
+  <button type="button" data-theme-option="dark" aria-label="다크 모드" aria-pressed="false" class="theme-button flex h-8 w-8 items-center justify-center rounded-full transition-colors" title="다크 모드">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+
+  function syncThemeButtons() {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    themeButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeOption === current));
+    });
+  }
+
+  themeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.themeOption === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('ipza-theme', next);
+      } catch {
+        // 저장을 허용하지 않는 브라우저에서도 현재 페이지의 테마는 변경한다.
+      }
+      syncThemeButtons();
+    });
+  });
+
+  syncThemeButtons();
+</script>

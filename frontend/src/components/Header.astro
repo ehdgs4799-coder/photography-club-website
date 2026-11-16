@@ -1,0 +1,47 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const menus = [
+  { label: '동아리 소개', active: currentPath.startsWith('/about'), children: [
+    { label: '소개와 활동', href: '/about/' },
+    { label: '운영진', href: '/about/manager/' },
+  ] },
+  { label: '갤러리', active: currentPath.startsWith('/gallery') || currentPath.startsWith('/activities') || currentPath.startsWith('/exhibitions'), children: [
+    { label: '활동 기록', href: '/gallery/activities/' },
+    { label: '전시회', href: '/gallery/exhibitions/' },
+  ] },
+] as const;
+---
+
+<header class="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--bg)]">
+  <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-5 sm:gap-x-4 sm:px-8 lg:grid-cols-[1fr_auto_auto] lg:gap-x-12 lg:px-12">
+    <a href="/" class="flex min-h-20 min-w-0 items-center gap-2 sm:gap-3" aria-label="부경대학교 사진 동아리 입자, 홈으로 이동">
+      <img src="/ipza-logo.png" alt="" width="48" height="48" class="club-logo h-11 w-11 object-contain sm:h-12 sm:w-12" />
+      <span class="flex flex-col leading-none">
+        <strong class="text-xl font-black tracking-[-0.065em] text-[var(--ink)]">IPZA</strong>
+        <span class="mt-1.5 hidden text-[10px] font-bold tracking-[0.11em] text-[var(--muted)] min-[380px]:block">부경대학교 사진 동아리</span>
+      </span>
+    </a>
+
+    <nav aria-label="주요 메뉴" class="order-3 col-span-2 border-t border-[var(--line)] lg:order-2 lg:col-span-1 lg:border-0">
+      <ul class="flex min-h-14 items-center justify-between gap-3 text-sm font-bold sm:justify-start sm:gap-9 lg:min-h-20">
+        {menus.map(({ label, active, children }) => (
+          <li>
+            <details class="group relative">
+              <summary data-active={active} class="nav-link inline-flex min-h-14 cursor-pointer list-none items-center gap-1.5 border-b-2 border-transparent text-[var(--ink)] transition-colors hover:text-[var(--accent)] lg:min-h-20 [&::-webkit-details-marker]:hidden">
+                {label}<span aria-hidden="true" class="text-xs"></span>
+              </summary>
+              <div class="absolute left-0 top-full z-50 min-w-44 border border-[var(--line)] bg-[var(--panel)] p-2 shadow-lg">
+                {children.map((child) => <a href={child.href} aria-current={currentPath === child.href.replace(/\/$/, '') ? 'page' : undefined} class="block px-4 py-3 text-[var(--ink)] hover:bg-[var(--surface)] hover:text-[var(--accent)]">{child.label}</a>)}
+              </div>
+            </details>
+          </li>
+        ))}
+        <li><a href="/schedule/" aria-current={currentPath === '/schedule' ? 'page' : undefined} class="nav-link inline-flex min-h-14 items-center border-b-2 border-transparent text-[var(--ink)] transition-colors hover:text-[var(--accent)] lg:min-h-20">월별 일정</a></li>
+      </ul>
+    </nav>
+
+    <div class="order-2 justify-self-end lg:order-3"><ThemeToggle /></div>
+  </div>
+</header>

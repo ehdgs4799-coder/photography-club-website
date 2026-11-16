@@ -1,0 +1,12 @@
+---
+import GalleryDetail from '../../components/GalleryDetail.astro';
+import { exhibitionPosts } from '../../data/posts';
+
+export function getStaticPaths() {
+  return exhibitionPosts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<GalleryDetail post={post} />

@@ -1,0 +1,25 @@
+---
+import type { ExhibitionArtist } from '../data/posts';
+
+interface Props {
+  artists: [ExhibitionArtist, ...ExhibitionArtist[]];
+}
+
+const { artists } = Astro.props;
+---
+
+<section aria-label="전시 작품 사진" class="mt-10 space-y-12 sm:mt-14 sm:space-y-16">
+  {artists.map((artist, artistIndex) => (
+    <figure>
+      <figcaption class="mb-5 text-left">
+        <p class="text-sm font-semibold text-[var(--muted)]">{artist.cohort} {artist.artist}</p>
+        <p class="mt-1 text-xl font-black tracking-[-0.04em] text-[var(--ink)] sm:text-2xl">{artist.title}</p>
+      </figcaption>
+      <div role="region" tabindex="0" aria-roledescription="carousel" aria-label={`${artist.cohort} ${artist.artist} 작품 사진을 좌우로 스크롤하기`} class="exhibition-carousel-track flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain">
+        {artist.photos.map((photo, photoIndex) => (
+          <img src={photo.src} alt={photo.alt} loading={artistIndex === 0 && photoIndex === 0 ? 'eager' : 'lazy'} class="h-80 w-auto max-w-none shrink-0 snap-start snap-always sm:h-[36rem]" />
+        ))}
+      </div>
+    </figure>
+  ))}
+</section>
