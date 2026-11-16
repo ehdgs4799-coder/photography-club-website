@@ -77,20 +77,22 @@ export const exhibitionPosts: ExhibitionPost[] = [
   {
     id: '3',
     kind: 'exhibition',
-    title: '샘플 · 다양한 전시 장면',
+    title: '샘플 · 도시의 순간',
     publishedAt: '2026-10-03T12:00:00+09:00',
     artists: [
-      { cohort: '25기', artist: '샘플 작가 01', title: '샘플 작품 01', photos: [
-        { src: '/gallery/sample-gallery-abstract.jpg', alt: '현대 미술 전시를 관람하는 사람들' },
-        { src: '/gallery/sample-gallery-orange.jpg', alt: '주황색 벽이 있는 전시 공간' },
+      { cohort: '외부 사진가', artist: 'Ryoji Iwata', title: '도쿄 거리 사진 · 화면 예시', photos: [
+        { src: '/gallery/sample-ryoji-tokyo-night.jpg', alt: '눈 내리는 도쿄 밤거리의 보행자들' },
+        { src: '/gallery/sample-ryoji-street-light.jpg', alt: '밤거리의 빛 아래 걷는 사람' },
+        { src: '/gallery/sample-ryoji-crossing.jpg', alt: '도쿄 교차로를 건너는 사람들을 내려다본 모습' },
       ] },
-      { cohort: '25기', artist: '샘플 작가 02', title: '샘플 작품 02', photos: [
-        { src: '/gallery/sample-gallery-viewers.jpg', alt: '미술 작품 앞에 선 두 관람객' },
-        { src: '/gallery/sample-art-fair.jpg', alt: '조각과 회화 작품이 전시된 공간' },
+      { cohort: '외부 사진가', artist: 'Josh Hild', title: '시애틀 거리 사진 · 화면 예시', photos: [
+        { src: '/gallery/sample-josh-day-street.jpg', alt: '시애틀 거리에서 건물 옆을 걷는 사람들' },
+        { src: '/gallery/sample-josh-neon-street.jpg', alt: '도심의 높은 건물 사이 밤거리를 걷는 사람들' },
+        { src: '/gallery/sample-josh-rainy-street.jpg', alt: '비가 내린 시애틀의 불빛이 있는 밤거리' },
       ] },
     ],
-    period: '샘플 이미지 · 실제 전시 아님',
-    summary: '화면 확인을 위한 샘플 사진입니다. 입자 전시 기록이 아닙니다.',
+    period: '화면 구성 예시 · 실제 전시 아님',
+    summary: '공개 사진으로 구성한 화면 확인용 샘플입니다. 입자 동아리의 전시나 회원 작품이 아닙니다.',
   },
   {
     id: '1',

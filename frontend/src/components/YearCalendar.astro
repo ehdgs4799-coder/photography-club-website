@@ -1,5 +1,5 @@
 ---
-import { getCalendarDays, getSeoulYearMonth, scheduleEvents } from '../data/schedule';
+import { getCalendarDays, getSeoulYearMonth } from '../data/schedule';
 
 const { year: initialYear, monthIndex: initialMonth } = getSeoulYearMonth();
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
@@ -24,17 +24,17 @@ const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
     {getCalendarDays(initialYear, initialMonth).map((date) => (
       <div class:list={['min-h-16 overflow-hidden border-b border-r border-[var(--line)] p-1.5 sm:min-h-28 sm:p-3', !date.inMonth && 'bg-[var(--surface)]']}>
         {date.iso.startsWith(`${initialYear}-`) && <time datetime={date.iso} class:list={['block text-right text-xs font-semibold sm:text-sm', date.inMonth ? 'text-[var(--ink)]' : 'text-[var(--muted)] opacity-50']}>{date.day}</time>}
-        {date.inMonth && scheduleEvents.filter((event) => event.date === date.iso).map((event) => (
-          <p class="mt-1 truncate border-l-2 border-[var(--ink)] bg-[var(--surface)] px-1 py-0.5 text-[10px] text-[var(--ink)] sm:mt-2 sm:px-2 sm:text-xs"><span class="sm:hidden">•</span><span class="hidden sm:inline">{event.title}</span></p>
-        ))}
       </div>
     ))}
   </div>
-  <p data-month-empty hidden={scheduleEvents.some((event) => event.date.startsWith(`${initialYear}-${String(initialMonth + 1).padStart(2, '0')}-`))} class="mt-5 text-sm text-[var(--muted)]">이 달에 등록된 일정이 없습니다.</p>
+  <p data-calendar-status role="status" class="mt-5 text-sm text-[var(--muted)]">일정을 불러오는 중입니다.</p>
+  <p data-month-empty hidden class="mt-5 text-sm text-[var(--muted)]">이 달에 등록된 일정이 없습니다.</p>
 </div>
 
 <script>
-  import { getCalendarDays, getSeoulYearMonth, scheduleEvents } from '../data/schedule';
+  import { getCalendarDays, getSeoulYearMonth, type ScheduleEvent } from '../data/schedule';
+
+  const apiBaseUrl = (import.meta.env.PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
 
   const calendar = document.querySelector<HTMLElement>('[data-year-calendar]');
   const yearLabel = calendar?.querySelector<HTMLElement>('[data-year-label]');
@@ -42,21 +42,29 @@ const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
   const dayGrid = calendar?.querySelector<HTMLElement>('[data-calendar-days]');
   const prevButton = calendar?.querySelector<HTMLButtonElement>('[data-prev-month]');
   const nextButton = calendar?.querySelector<HTMLButtonElement>('[data-next-month]');
+  const statusMessage = calendar?.querySelector<HTMLElement>('[data-calendar-status]');
   const emptyMessage = calendar?.querySelector<HTMLElement>('[data-month-empty]');
 
-  if (calendar && yearLabel && monthLabel && dayGrid && prevButton && nextButton && emptyMessage) {
-    let { year, monthIndex } = getSeoulYearMonth();
+  function isScheduleEvent(value: unknown): value is ScheduleEvent {
+    return typeof value === 'object' && value !== null
+      && 'id' in value && typeof value.id === 'number'
+      && 'date' in value && typeof value.date === 'string'
+      && 'title' in value && typeof value.title === 'string';
+  }
 
-    function renderMonth() {
-      if (!calendar || !yearLabel || !monthLabel || !dayGrid || !emptyMessage) return;
+  if (calendar && yearLabel && monthLabel && dayGrid && prevButton && nextButton && statusMessage && emptyMessage) {
+    let { year, monthIndex } = getSeoulYearMonth();
+    let requestVersion = 0;
+
+    function renderMonth(events: ScheduleEvent[]): number {
+      if (!calendar || !yearLabel || !monthLabel || !dayGrid || !prevButton || !nextButton) return 0;
       calendar.dataset.year = String(year);
       calendar.dataset.month = String(monthIndex);
       yearLabel.textContent = `${year} ANNUAL PLAN`;
       monthLabel.textContent = `${year}년 ${monthIndex + 1}월`;
-      if (prevButton) prevButton.disabled = monthIndex === 0;
-      if (nextButton) nextButton.disabled = monthIndex === 11;
-      const monthEvents = scheduleEvents.filter((event) => event.date.startsWith(`${year}-${String(monthIndex + 1).padStart(2, '0')}-`));
-      emptyMessage.hidden = monthEvents.length > 0;
+      prevButton.disabled = monthIndex === 0;
+      nextButton.disabled = monthIndex === 11;
+      const monthEvents = events.filter((event) => event.date.startsWith(`${year}-${String(monthIndex + 1).padStart(2, '0')}-`));
 
       const cells = getCalendarDays(year, monthIndex).map((date) => {
         const cell = document.createElement('div');
@@ -90,17 +98,43 @@ const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
         return cell;
       });
       dayGrid.replaceChildren(...cells);
+      return monthEvents.length;
+    }
+
+    async function loadMonth() {
+      if (!statusMessage || !emptyMessage) return;
+      const currentRequest = ++requestVersion;
+      renderMonth([]);
+      emptyMessage.hidden = true;
+      statusMessage.textContent = '일정을 불러오는 중입니다.';
+      statusMessage.hidden = false;
+
+      try {
+        const query = new URLSearchParams({ year: String(year), month: String(monthIndex + 1) });
+        const response = await fetch(`${apiBaseUrl}/api/schedule?${query}`);
+        if (!response.ok) throw new Error(`일정 조회 실패: ${response.status}`);
+        const events: unknown = await response.json();
+        if (!Array.isArray(events) || !events.every(isScheduleEvent)) throw new Error('잘못된 일정 응답');
+        if (currentRequest !== requestVersion) return;
+
+        const count = renderMonth(events);
+        statusMessage.hidden = true;
+        emptyMessage.hidden = count > 0;
+      } catch {
+        if (currentRequest !== requestVersion) return;
+        statusMessage.textContent = '일정을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+      }
     }
 
     prevButton.addEventListener('click', () => {
       if (monthIndex === 0) return;
       monthIndex -= 1;
-      renderMonth();
+      void loadMonth();
     });
     nextButton.addEventListener('click', () => {
       if (monthIndex === 11) return;
       monthIndex += 1;
-      renderMonth();
+      void loadMonth();
     });
 
     function updateYearIfNeeded() {
@@ -108,13 +142,13 @@ const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
       if (current.year === year) return;
       year = current.year;
       monthIndex = current.monthIndex;
-      renderMonth();
+      void loadMonth();
     }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) updateYearIfNeeded();
     });
     window.setInterval(updateYearIfNeeded, 60_000);
-    renderMonth();
+    void loadMonth();
   }
 </script>

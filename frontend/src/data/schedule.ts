@@ -1,11 +1,8 @@
-// 실제 일정이 정해지면 연도에 관계없이 아래 배열에 추가하세요.
-
 export interface ScheduleEvent {
+  id: number;
   date: string; // YYYY-MM-DD
   title: string;
 }
-
-export const scheduleEvents: ScheduleEvent[] = [];
 
 export function getSeoulYearMonth(date = new Date()): { year: number; monthIndex: number } {
   const parts = new Intl.DateTimeFormat('en-US', {
