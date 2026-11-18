@@ -41,6 +41,27 @@ class AdminLoginThrottle(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
 
 
+class AboutActivity(Base):
+    __tablename__ = "about_activities"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    position: Mapped[int] = mapped_column(nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class OfficerProfile(Base):
+    __tablename__ = "officer_profiles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    position: Mapped[int] = mapped_column(nullable=False)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    role: Mapped[str] = mapped_column(String(100), nullable=False)
+    term: Mapped[str] = mapped_column(String(100), nullable=False)
+    introduction: Mapped[str] = mapped_column(Text, nullable=False)
+    photo_src: Mapped[str | None] = mapped_column(String(2048))
+
+
 class ExhibitionPost(Base):
     __tablename__ = "exhibition_posts"
     __table_args__ = (Index("ix_exhibition_posts_public", "is_published", "published_at"),)

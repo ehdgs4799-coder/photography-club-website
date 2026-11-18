@@ -1,7 +1,19 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import OfficerAvatar from '../../../components/OfficerAvatar.astro';
-import { officers } from '../../../data/officers';
+import { aboutPhotoUrl, getOfficers } from '../../../data/about-api';
+
+export const prerender = false;
+
+let officers = [];
+let loadError = false;
+try {
+  officers = await getOfficers();
+} catch (error) {
+  console.error('운영진 소개를 불러오지 못했습니다.', error);
+  loadError = true;
+  Astro.response.status = 503;
+}
 ---
 
 <BaseLayout title="운영진 | IPZA" description="부경대학교 사진 동아리 입자(IPZA)의 운영진을 소개합니다.">
@@ -17,20 +29,22 @@ import { officers } from '../../../data/officers';
     <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
       <div class="border-b border-[var(--line)] pb-8"><p class="text-xs font-black tracking-[0.2em] text-[var(--accent)]">IPZA TEAM</p><h2 class="mt-4 text-3xl font-black tracking-[-0.06em] text-[var(--ink)] sm:text-4xl">함께하는 사람들</h2></div>
       <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-        {officers.map(({ number, name, role, term, introduction }) => (
-          <button type="button" data-officer data-name={name} data-role={role} data-term={term} data-introduction={introduction} class="group flex min-h-44 flex-col items-start border border-[var(--line)] bg-[var(--panel)] p-4 text-left transition-colors hover:border-[var(--accent)] sm:min-h-48 sm:p-5" aria-label={`${name} 소개 열기`}>
-            <span class="flex h-14 w-14 items-center justify-center border border-[var(--line)] bg-[var(--accent-soft)]"><OfficerAvatar /></span>
-            <span class="mt-auto pt-4 text-[11px] font-black tracking-[0.12em] text-[var(--accent)]">{number} / TEAM</span>
+        {officers.map(({ position, name, role, term, introduction, photoSrc }) => (
+          <button type="button" data-officer data-name={name} data-role={role} data-term={term} data-introduction={introduction} data-photo-src={aboutPhotoUrl(photoSrc) ?? ''} class="group flex min-h-44 flex-col items-start border border-[var(--line)] bg-[var(--panel)] p-4 text-left transition-colors hover:border-[var(--accent)] sm:min-h-48 sm:p-5" aria-label={`${name} 소개 열기`}>
+            <span class="flex h-14 w-14 items-center justify-center overflow-hidden border border-[var(--line)] bg-[var(--accent-soft)]">{photoSrc ? <img src={aboutPhotoUrl(photoSrc) ?? ''} alt="" class="h-full w-full object-cover" /> : <OfficerAvatar />}</span>
+            <span class="mt-auto pt-4 text-[11px] font-black tracking-[0.12em] text-[var(--accent)]">{String(position + 1).padStart(2, '0')} / TEAM</span>
             <strong class="mt-1.5 text-base font-black text-[var(--ink)]">{name}</strong>
             <span class="mt-1 text-xs text-[var(--muted)]">{role}</span>
           </button>
         ))}
+        {loadError && <p class="col-span-full text-sm text-[var(--muted)]">운영진 소개를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p>}
+        {!loadError && officers.length === 0 && <p class="col-span-full text-sm text-[var(--muted)]">등록된 운영진 소개가 없습니다.</p>}
       </div>
     </div>
   </section>
 
   <dialog id="officer-dialog" aria-labelledby="officer-dialog-name" class="m-auto max-h-[90vh] w-[min(92vw,36rem)] max-w-none overflow-y-auto border border-[var(--line)] bg-[var(--panel)] p-0 text-[var(--ink)] shadow-2xl">
-    <div class="flex min-h-48 items-center justify-center border-b border-[var(--line)] bg-[var(--accent-soft)] sm:min-h-56"><OfficerAvatar large /></div>
+    <div class="flex min-h-48 items-center justify-center overflow-hidden border-b border-[var(--line)] bg-[var(--accent-soft)] sm:min-h-56"><span data-dialog-avatar><OfficerAvatar large /></span><img data-dialog-photo hidden alt="" class="h-48 w-full object-contain sm:h-56" /></div>
     <div class="p-6 sm:p-8">
       <div class="flex items-start justify-between gap-4">
         <div><p class="text-xs font-black tracking-[0.2em] text-[var(--accent)]">IPZA TEAM</p><h3 id="officer-dialog-name" data-dialog-name class="mt-3 text-3xl font-black tracking-[-0.06em]">운영진</h3></div>
@@ -51,6 +65,8 @@ import { officers } from '../../../data/officers';
   const roleField = officerDialog?.querySelector<HTMLElement>('[data-dialog-role]');
   const termField = officerDialog?.querySelector<HTMLElement>('[data-dialog-term]');
   const introductionField = officerDialog?.querySelector<HTMLElement>('[data-dialog-introduction]');
+  const dialogPhoto = officerDialog?.querySelector<HTMLImageElement>('[data-dialog-photo]');
+  const dialogAvatar = officerDialog?.querySelector<HTMLElement>('[data-dialog-avatar]');
 
   document.querySelectorAll<HTMLButtonElement>('[data-officer]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -59,6 +75,13 @@ import { officers } from '../../../data/officers';
       roleField.textContent = button.dataset.role ?? '';
       termField.textContent = button.dataset.term ?? '';
       introductionField.textContent = button.dataset.introduction ?? '';
+      if (dialogPhoto && dialogAvatar) {
+        const photoSrc = button.dataset.photoSrc ?? '';
+        dialogPhoto.hidden = !photoSrc;
+        dialogAvatar.hidden = !!photoSrc;
+        if (photoSrc) dialogPhoto.src = photoSrc;
+        else dialogPhoto.removeAttribute('src');
+      }
       officerDialog.showModal();
     });
   });

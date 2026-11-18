@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_cors_origins
+from app.routes.about import admin_router as admin_about_router
+from app.routes.about import public_router as public_about_router
 from app.routes.activities import admin_router as admin_activities_router
 from app.routes.activities import public_router as public_activities_router
 from app.routes.admin import router as admin_router
@@ -21,6 +23,8 @@ if cors_origins:
         allow_headers=["Authorization", "Content-Type"],
     )
 app.include_router(schedule_router)
+app.include_router(public_about_router)
+app.include_router(admin_about_router)
 app.include_router(admin_router)
 app.include_router(public_exhibitions_router)
 app.include_router(admin_exhibitions_router)

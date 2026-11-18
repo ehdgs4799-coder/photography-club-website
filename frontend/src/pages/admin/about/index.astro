@@ -1,0 +1,342 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="동아리 소개 관리 | IPZA" description="동아리 활동과 운영진 소개를 관리합니다.">
+  <section data-admin-about class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <p class="text-xs font-black tracking-[0.2em] text-[var(--accent)]">ADMIN / ABOUT</p>
+    <h1 class="mt-5 text-4xl font-black tracking-[-0.07em] text-[var(--ink)] sm:text-5xl">동아리 소개 관리</h1>
+    <p class="mt-5 text-sm leading-7 text-[var(--muted)]">활동 소개와 운영진 명단을 추가·수정·삭제하고 표시 순서를 바꿀 수 있습니다. 각 목록의 저장 버튼을 눌러야 공개 화면에 반영됩니다.</p>
+
+    <form data-login-form class="mt-10 max-w-md border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+      <h2 class="text-2xl font-black text-[var(--ink)]">운영진 로그인</h2>
+      <label class="mt-6 block text-sm font-bold text-[var(--ink)]">아이디
+        <input data-username type="text" required autocomplete="username" class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+      </label>
+      <label class="mt-5 block text-sm font-bold text-[var(--ink)]">비밀번호
+        <input data-password type="password" required autocomplete="current-password" class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+      </label>
+      <button data-login-button type="submit" class="mt-6 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--bg)] disabled:opacity-50">로그인</button>
+      <p data-login-status role="status" class="mt-4 text-sm text-[var(--muted)]"></p>
+    </form>
+
+    <div data-content class="hidden">
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4 text-sm text-[var(--ink)]">
+        <p><strong data-logged-in-user></strong> 계정으로 로그인했습니다.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/admin/activities/" class="border border-[var(--line)] px-4 py-2 font-bold">활동 기록</a>
+          <a href="/admin/exhibitions/" class="border border-[var(--line)] px-4 py-2 font-bold">전시</a>
+          <a href="/admin/schedule/" class="border border-[var(--line)] px-4 py-2 font-bold">일정</a>
+          <a href="/admin/photos/" class="border border-[var(--line)] px-4 py-2 font-bold">사진</a>
+          <button data-logout type="button" class="border border-[var(--line)] px-4 py-2 font-bold">로그아웃</button>
+        </div>
+      </div>
+
+      <form data-activities-form class="mt-10 border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-2xl font-black text-[var(--ink)]">동아리 활동 소개</h2><p class="mt-2 text-sm text-[var(--muted)]">공개 동아리 소개 화면에 표시됩니다.</p></div>
+          <button data-add-activity type="button" class="border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--ink)]">항목 추가</button>
+        </div>
+        <div data-activities-list class="mt-6 space-y-4"></div>
+        <p data-activities-empty class="mt-5 text-sm text-[var(--muted)]">등록된 활동 소개가 없습니다.</p>
+        <button data-save-activities type="submit" disabled class="mt-6 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--bg)] disabled:opacity-50">활동 소개 저장</button>
+        <p data-activities-status role="status" class="mt-3 text-sm text-[var(--muted)]"></p>
+      </form>
+
+      <form data-officers-form class="mt-8 border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-2xl font-black text-[var(--ink)]">운영진 소개</h2><p class="mt-2 text-sm text-[var(--muted)]">공개 운영진 화면에 표시됩니다. 사진은 선택 사항입니다.</p></div>
+          <button data-add-officer type="button" class="border border-[var(--line)] px-4 py-2 text-sm font-bold text-[var(--ink)]">운영진 추가</button>
+        </div>
+        <div data-officers-list class="mt-6 space-y-4"></div>
+        <p data-officers-empty class="mt-5 text-sm text-[var(--muted)]">등록된 운영진 소개가 없습니다.</p>
+        <button data-save-officers type="submit" disabled class="mt-6 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--bg)] disabled:opacity-50">운영진 소개 저장</button>
+        <p data-officers-status role="status" class="mt-3 text-sm text-[var(--muted)]"></p>
+      </form>
+    </div>
+    <div class="mt-10 flex gap-5 text-sm font-bold text-[var(--ink)]"><a href="/about/" class="underline underline-offset-4">공개 소개 보기 ↗</a><a href="/about/manager/" class="underline underline-offset-4">공개 운영진 보기 ↗</a></div>
+  </section>
+</BaseLayout>
+
+<template id="activity-row-template">
+  <div data-row class="border border-[var(--line)] bg-[var(--bg)] p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3"><strong data-order class="text-sm text-[var(--accent)]"></strong><div class="flex gap-2 text-xs font-bold text-[var(--ink)]"><button data-up type="button" class="border border-[var(--line)] px-3 py-2">위로</button><button data-down type="button" class="border border-[var(--line)] px-3 py-2">아래로</button><button data-remove type="button" class="border border-[var(--line)] px-3 py-2">삭제</button></div></div>
+    <label class="mt-4 block text-sm font-bold text-[var(--ink)]">활동 이름<input data-title required maxlength="200" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal" /></label>
+    <label class="mt-4 block text-sm font-bold text-[var(--ink)]">설명<textarea data-description required maxlength="3000" rows="3" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal"></textarea></label>
+  </div>
+</template>
+
+<template id="officer-row-template">
+  <div data-row class="border border-[var(--line)] bg-[var(--bg)] p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3"><strong data-order class="text-sm text-[var(--accent)]"></strong><div class="flex gap-2 text-xs font-bold text-[var(--ink)]"><button data-up type="button" class="border border-[var(--line)] px-3 py-2">위로</button><button data-down type="button" class="border border-[var(--line)] px-3 py-2">아래로</button><button data-remove type="button" class="border border-[var(--line)] px-3 py-2">삭제</button></div></div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <label class="text-sm font-bold text-[var(--ink)]">이름<input data-name required maxlength="100" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal" /></label>
+      <label class="text-sm font-bold text-[var(--ink)]">역할<input data-role required maxlength="100" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal" /></label>
+      <label class="text-sm font-bold text-[var(--ink)]">기수<input data-term required maxlength="100" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal" /></label>
+    </div>
+    <label class="mt-4 block text-sm font-bold text-[var(--ink)]">소개<textarea data-introduction required maxlength="3000" rows="3" class="mt-2 block w-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 font-normal"></textarea></label>
+    <div class="mt-4 border-t border-[var(--line)] pt-4">
+      <label class="block text-sm font-bold text-[var(--ink)]">사진 파일<input data-file type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-sm font-normal" /></label>
+      <input data-photo-src type="hidden" />
+      <div class="mt-3 flex flex-wrap items-center gap-3"><button data-upload type="button" class="border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--ink)] disabled:opacity-50">사진 업로드</button><button data-remove-photo type="button" class="border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--ink)]">사진 제거</button><span data-photo-status class="text-xs text-[var(--muted)]"></span></div>
+      <img data-preview hidden alt="운영진 사진 미리보기" class="mt-3 h-28 w-28 object-cover" />
+    </div>
+  </div>
+</template>
+
+<script>
+  import type { AboutActivity, Officer } from '../../../data/about-api';
+  import { aboutPhotoUrl } from '../../../data/about-api';
+
+  const apiBaseUrl = (import.meta.env.PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
+  const root = document.querySelector<HTMLElement>('[data-admin-about]');
+
+  if (root) {
+    const $ = <T extends Element>(selector: string, parent: ParentNode = root): T => parent.querySelector<T>(selector)!;
+    const loginForm = $<HTMLFormElement>('[data-login-form]');
+    const username = $<HTMLInputElement>('[data-username]');
+    const password = $<HTMLInputElement>('[data-password]');
+    const loginButton = $<HTMLButtonElement>('[data-login-button]');
+    const loginStatus = $<HTMLElement>('[data-login-status]');
+    const content = $<HTMLElement>('[data-content]');
+    const loggedInUser = $<HTMLElement>('[data-logged-in-user]');
+    const logoutButton = $<HTMLButtonElement>('[data-logout]');
+    const activityForm = $<HTMLFormElement>('[data-activities-form]');
+    const officerForm = $<HTMLFormElement>('[data-officers-form]');
+    const activityList = $<HTMLElement>('[data-activities-list]');
+    const officerList = $<HTMLElement>('[data-officers-list]');
+    const activityStatus = $<HTMLElement>('[data-activities-status]');
+    const officerStatus = $<HTMLElement>('[data-officers-status]');
+    const activityEmpty = $<HTMLElement>('[data-activities-empty]');
+    const officerEmpty = $<HTMLElement>('[data-officers-empty]');
+    const saveActivities = $<HTMLButtonElement>('[data-save-activities]');
+    const saveOfficers = $<HTMLButtonElement>('[data-save-officers]');
+    const activityTemplate = document.querySelector<HTMLTemplateElement>('#activity-row-template')!;
+    const officerTemplate = document.querySelector<HTMLTemplateElement>('#officer-row-template')!;
+    let accessToken: string | null = null;
+    let listsLoaded = false;
+
+    function showLogin(message = '') {
+      accessToken = null;
+      listsLoaded = false;
+      saveActivities.disabled = true;
+      saveOfficers.disabled = true;
+      content.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      password.value = '';
+      loginStatus.textContent = message;
+      activityList.replaceChildren();
+      officerList.replaceChildren();
+    }
+
+    async function authorizedFetch(path: string, init: RequestInit = {}) {
+      if (!accessToken) throw new Error('로그인해 주세요.');
+      const response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers: { Authorization: `Bearer ${accessToken}`, ...init.headers } });
+      if (response.status === 401) {
+        showLogin('로그인이 만료됐습니다. 다시 로그인해 주세요.');
+        throw new Error('로그인이 만료됐습니다.');
+      }
+      return response;
+    }
+
+    function updateOrder(list: HTMLElement, empty: HTMLElement, label: string) {
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-row]'));
+      empty.hidden = rows.length > 0;
+      rows.forEach((row, index) => {
+        $<HTMLElement>('[data-order]', row).textContent = `${String(index + 1).padStart(2, '0')} / ${label}`;
+        $<HTMLButtonElement>('[data-up]', row).disabled = index === 0;
+        $<HTMLButtonElement>('[data-down]', row).disabled = index === rows.length - 1;
+      });
+    }
+
+    function attachRowControls(row: HTMLElement, list: HTMLElement, empty: HTMLElement, label: string) {
+      $<HTMLButtonElement>('[data-up]', row).addEventListener('click', () => {
+        if (row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+        updateOrder(list, empty, label);
+      });
+      $<HTMLButtonElement>('[data-down]', row).addEventListener('click', () => {
+        if (row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+        updateOrder(list, empty, label);
+      });
+      $<HTMLButtonElement>('[data-remove]', row).addEventListener('click', () => {
+        if (!window.confirm('이 항목을 목록에서 삭제할까요? 저장하면 공개 화면에도 반영됩니다.')) return;
+        row.remove();
+        updateOrder(list, empty, label);
+      });
+      list.append(row);
+      updateOrder(list, empty, label);
+    }
+
+    function addActivity(item?: AboutActivity) {
+      const row = activityTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      $<HTMLInputElement>('[data-title]', row).value = item?.title ?? '';
+      $<HTMLTextAreaElement>('[data-description]', row).value = item?.description ?? '';
+      attachRowControls(row, activityList, activityEmpty, 'ACTIVITY');
+    }
+
+    function addOfficer(item?: Officer) {
+      const row = officerTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      $<HTMLInputElement>('[data-name]', row).value = item?.name ?? '';
+      $<HTMLInputElement>('[data-role]', row).value = item?.role ?? '';
+      $<HTMLInputElement>('[data-term]', row).value = item?.term ?? '';
+      $<HTMLTextAreaElement>('[data-introduction]', row).value = item?.introduction ?? '';
+      const photoSrc = $<HTMLInputElement>('[data-photo-src]', row);
+      const file = $<HTMLInputElement>('[data-file]', row);
+      const preview = $<HTMLImageElement>('[data-preview]', row);
+      const photoStatus = $<HTMLElement>('[data-photo-status]', row);
+      const uploadButton = $<HTMLButtonElement>('[data-upload]', row);
+      photoSrc.value = item?.photoSrc ?? '';
+      if (photoSrc.value) {
+        preview.src = aboutPhotoUrl(photoSrc.value) ?? '';
+        preview.hidden = false;
+        photoStatus.textContent = '등록된 사진';
+      }
+      uploadButton.addEventListener('click', async () => {
+        if (!file.files?.[0]) { photoStatus.textContent = '사진 파일을 선택해 주세요.'; return; }
+        uploadButton.disabled = true;
+        photoStatus.textContent = '업로드 중입니다.';
+        try {
+          const body = new FormData();
+          body.append('file', file.files[0]);
+          const response = await authorizedFetch('/api/admin/photos', { method: 'POST', body });
+          if (!response.ok) throw new Error(`사진 업로드에 실패했습니다. (${response.status})`);
+          const result: { src: string } = await response.json();
+          photoSrc.value = result.src;
+          preview.src = aboutPhotoUrl(result.src) ?? '';
+          preview.hidden = false;
+          photoStatus.textContent = '업로드 완료. 운영진 소개 저장을 눌러 반영하세요.';
+          file.value = '';
+        } catch (error) {
+          photoStatus.textContent = error instanceof Error ? error.message : '사진을 업로드하지 못했습니다.';
+        } finally {
+          uploadButton.disabled = false;
+        }
+      });
+      $<HTMLButtonElement>('[data-remove-photo]', row).addEventListener('click', () => {
+        photoSrc.value = '';
+        file.value = '';
+        preview.hidden = true;
+        preview.removeAttribute('src');
+        photoStatus.textContent = '사진을 제거했습니다. 저장을 눌러 반영하세요.';
+      });
+      attachRowControls(row, officerList, officerEmpty, 'TEAM');
+    }
+
+    async function loadLists() {
+      listsLoaded = false;
+      saveActivities.disabled = true;
+      saveOfficers.disabled = true;
+      activityStatus.textContent = '활동 소개를 불러오는 중입니다.';
+      officerStatus.textContent = '운영진 소개를 불러오는 중입니다.';
+      const [activityResponse, officerResponse] = await Promise.all([
+        authorizedFetch('/api/about/activities'), authorizedFetch('/api/about/officers'),
+      ]);
+      if (!activityResponse.ok || !officerResponse.ok) throw new Error('소개 정보를 불러오지 못했습니다.');
+      const activities: AboutActivity[] = await activityResponse.json();
+      const officers: Officer[] = await officerResponse.json();
+      if (!Array.isArray(activities) || !Array.isArray(officers)) throw new Error('잘못된 소개 정보 응답입니다.');
+      activityList.replaceChildren();
+      officerList.replaceChildren();
+      activities.forEach(addActivity);
+      officers.forEach(addOfficer);
+      updateOrder(activityList, activityEmpty, 'ACTIVITY');
+      updateOrder(officerList, officerEmpty, 'TEAM');
+      activityStatus.textContent = '';
+      officerStatus.textContent = '';
+      listsLoaded = true;
+      saveActivities.disabled = false;
+      saveOfficers.disabled = false;
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loginButton.disabled = true;
+      loginStatus.textContent = '';
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/admin/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username.value.trim(), password: password.value }),
+        });
+        if (!response.ok) throw new Error(response.status === 401 ? '아이디 또는 비밀번호를 확인해 주세요.' : response.status === 429 ? '로그인 시도가 많습니다. 1분 뒤 다시 시도해 주세요.' : `로그인에 실패했습니다. (${response.status})`);
+        const result: { access_token: string; username: string } = await response.json();
+        accessToken = result.access_token;
+        loggedInUser.textContent = result.username;
+        password.value = '';
+        loginForm.classList.add('hidden');
+        content.classList.remove('hidden');
+        await loadLists();
+      } catch (error) {
+        if (accessToken) {
+          activityStatus.textContent = error instanceof Error ? error.message : '소개 정보를 불러오지 못했습니다.';
+          officerStatus.textContent = activityStatus.textContent;
+        } else loginStatus.textContent = error instanceof Error ? error.message : '로그인에 실패했습니다.';
+      } finally {
+        loginButton.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
+      if (!accessToken) return;
+      logoutButton.disabled = true;
+      try {
+        const response = await authorizedFetch('/api/admin/logout', { method: 'POST' });
+        if (!response.ok) throw new Error('로그아웃에 실패했습니다.');
+        showLogin('로그아웃했습니다.');
+      } catch (error) {
+        loginStatus.textContent = error instanceof Error ? error.message : '로그아웃에 실패했습니다.';
+      } finally {
+        logoutButton.disabled = false;
+      }
+    });
+
+    $<HTMLButtonElement>('[data-add-activity]').addEventListener('click', () => addActivity());
+    $<HTMLButtonElement>('[data-add-officer]').addEventListener('click', () => addOfficer());
+
+    activityForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      saveActivities.disabled = true;
+      activityStatus.textContent = '';
+      try {
+        const items = Array.from(activityList.querySelectorAll<HTMLElement>('[data-row]')).map((row) => ({
+          title: $<HTMLInputElement>('[data-title]', row).value.trim(),
+          description: $<HTMLTextAreaElement>('[data-description]', row).value.trim(),
+        }));
+        if (items.some((item) => !item.title || !item.description)) throw new Error('활동 이름과 설명을 입력해 주세요.');
+        const response = await authorizedFetch('/api/admin/about/activities', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
+        });
+        if (!response.ok) throw new Error(`활동 소개 저장에 실패했습니다. (${response.status})`);
+        activityStatus.textContent = '활동 소개를 저장했습니다.';
+      } catch (error) {
+        activityStatus.textContent = error instanceof Error ? error.message : '활동 소개를 저장하지 못했습니다.';
+      } finally {
+        saveActivities.disabled = !listsLoaded;
+      }
+    });
+
+    officerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      saveOfficers.disabled = true;
+      officerStatus.textContent = '';
+      try {
+        const items = Array.from(officerList.querySelectorAll<HTMLElement>('[data-row]')).map((row) => ({
+          name: $<HTMLInputElement>('[data-name]', row).value.trim(),
+          role: $<HTMLInputElement>('[data-role]', row).value.trim(),
+          term: $<HTMLInputElement>('[data-term]', row).value.trim(),
+          introduction: $<HTMLTextAreaElement>('[data-introduction]', row).value.trim(),
+          photoSrc: $<HTMLInputElement>('[data-photo-src]', row).value || null,
+        }));
+        if (items.some((item) => !item.name || !item.role || !item.term || !item.introduction)) throw new Error('운영진 정보를 모두 입력해 주세요.');
+        const response = await authorizedFetch('/api/admin/about/officers', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
+        });
+        if (!response.ok) throw new Error(`운영진 소개 저장에 실패했습니다. (${response.status})`);
+        officerStatus.textContent = '운영진 소개를 저장했습니다.';
+      } catch (error) {
+        officerStatus.textContent = error instanceof Error ? error.message : '운영진 소개를 저장하지 못했습니다.';
+      } finally {
+        saveOfficers.disabled = !listsLoaded;
+      }
+    });
+  }
+</script>

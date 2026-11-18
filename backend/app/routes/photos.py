@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.auth import require_admin_session
 from app.config import get_media_dir
 from app.db import get_session
-from app.models import ActivityPhoto, ActivityPost, ExhibitionArtist, ExhibitionPhoto, ExhibitionPost
+from app.models import ActivityPhoto, ActivityPost, ExhibitionArtist, ExhibitionPhoto, ExhibitionPost, OfficerProfile
 
 public_router = APIRouter(tags=["photos"])
 admin_router = APIRouter(
@@ -45,7 +45,7 @@ class PhotoUploadRead(BaseModel):
 
 
 class PhotoReferenceRead(BaseModel):
-    kind: Literal["activity", "exhibition"]
+    kind: Literal["activity", "exhibition", "officer"]
     id: int
     title: str
 
@@ -106,6 +106,10 @@ def list_photos(session: Annotated[Session, Depends(get_session)]) -> list[Photo
         .join(ExhibitionPost, ExhibitionArtist.post_id == ExhibitionPost.id)
     ):
         references.setdefault(src, {})[("exhibition", post_id)] = PhotoReferenceRead(kind="exhibition", id=post_id, title=title)
+    for src, officer_id, name in session.execute(
+        select(OfficerProfile.photo_src, OfficerProfile.id, OfficerProfile.name).where(OfficerProfile.photo_src.is_not(None))
+    ):
+        references.setdefault(src, {})[("officer", officer_id)] = PhotoReferenceRead(kind="officer", id=officer_id, title=name)
 
     files.sort(key=lambda item: item[1].st_mtime, reverse=True)
     return [
@@ -164,6 +168,8 @@ def delete_photo(filename: str, session: Annotated[Session, Depends(get_session)
         raise HTTPException(status.HTTP_409_CONFLICT, "전시 게시물에서 사용 중인 사진입니다.")
     if session.scalar(select(ActivityPhoto.id).where(ActivityPhoto.src == source).limit(1)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "활동 기록에서 사용 중인 사진입니다.")
+    if session.scalar(select(OfficerProfile.id).where(OfficerProfile.photo_src == source).limit(1)) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "운영진 소개에서 사용 중인 사진입니다.")
     try:
         path.unlink()
     except OSError:
