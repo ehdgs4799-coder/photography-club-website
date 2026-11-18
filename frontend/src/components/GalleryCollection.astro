@@ -5,9 +5,10 @@ import { newestPosts, postCover, postDate, postUrl, type Post } from '../data/po
 interface Props {
   kind: 'activity' | 'exhibition';
   posts: Post[];
+  loadError?: boolean;
 }
 
-const { kind, posts } = Astro.props;
+const { kind, posts, loadError = false } = Astro.props;
 const isActivity = kind === 'activity';
 const entries = newestPosts(posts);
 const title = isActivity ? '활동 기록' : '전시회';
@@ -47,7 +48,7 @@ const description = isActivity
           ))}
         </div>
       ) : (
-        <div class="mt-10 min-h-96 border border-[var(--line)] bg-[var(--panel)]"><span class="sr-only">등록된 {title} 게시물이 없습니다.</span></div>
+        <div class="mt-10 flex min-h-72 items-center justify-center border border-[var(--line)] bg-[var(--panel)] px-5 text-center text-sm text-[var(--muted)]">{loadError ? `${title} 목록을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.` : `등록된 ${title} 게시물이 없습니다.`}</div>
       )}
     </div>
   </section>

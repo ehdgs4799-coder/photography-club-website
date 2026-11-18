@@ -21,6 +21,7 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
+backend/uploads/
 
 # Terraform local state and generated files
 .terraform/

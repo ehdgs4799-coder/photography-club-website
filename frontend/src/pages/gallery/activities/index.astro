@@ -1,6 +1,18 @@
 ---
 import GalleryCollection from '../../../components/GalleryCollection.astro';
-import { activityPosts } from '../../../data/posts';
+import { getPublicActivities } from '../../../data/activity-api';
+
+export const prerender = false;
+
+let posts = [];
+let loadError = false;
+try {
+  posts = await getPublicActivities();
+} catch (error) {
+  console.error('활동 목록을 불러오지 못했습니다.', error);
+  loadError = true;
+  Astro.response.status = 503;
+}
 ---
 
-<GalleryCollection kind="activity" posts={activityPosts} />
+<GalleryCollection kind="activity" posts={posts} loadError={loadError} />

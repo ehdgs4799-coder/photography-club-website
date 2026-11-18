@@ -15,3 +15,10 @@ def get_database_url() -> str:
 
 def get_cors_origins() -> list[str]:
     return [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+
+
+def get_media_dir() -> Path:
+    configured = Path(os.getenv("MEDIA_DIR", "uploads"))
+    if configured.is_absolute():
+        return configured
+    return Path(__file__).resolve().parents[1] / configured

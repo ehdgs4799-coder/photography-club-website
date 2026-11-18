@@ -1,6 +1,18 @@
 ---
 import GalleryCollection from '../../../components/GalleryCollection.astro';
-import { exhibitionPosts } from '../../../data/posts';
+import { getPublicExhibitions } from '../../../data/exhibition-api';
+
+export const prerender = false;
+
+let posts = [];
+let loadError = false;
+try {
+  posts = await getPublicExhibitions();
+} catch (error) {
+  console.error('전시 목록을 불러오지 못했습니다.', error);
+  loadError = true;
+  Astro.response.status = 503;
+}
 ---
 
-<GalleryCollection kind="exhibition" posts={exhibitionPosts} />
+<GalleryCollection kind="exhibition" posts={posts} loadError={loadError} />

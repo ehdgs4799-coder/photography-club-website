@@ -1,6 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { latestExhibition, postCover, postDate, postUrl, recentPosts } from '../data/posts';
+import { getPublicActivities } from '../data/activity-api';
+import { getPublicExhibitions } from '../data/exhibition-api';
+import { newestPosts, postCover, postDate, postUrl, type ActivityPost, type ExhibitionPost, type Post } from '../data/posts';
+
+export const prerender = false;
+
+let exhibitions: ExhibitionPost[] = [];
+let activities: ActivityPost[] = [];
+const [exhibitionResult, activityResult] = await Promise.allSettled([getPublicExhibitions(), getPublicActivities()]);
+if (exhibitionResult.status === 'fulfilled') exhibitions = exhibitionResult.value;
+else console.error('최근 전시를 불러오지 못했습니다.', exhibitionResult.reason);
+if (activityResult.status === 'fulfilled') activities = activityResult.value;
+else console.error('최근 활동을 불러오지 못했습니다.', activityResult.reason);
+const latestExhibition = newestPosts(exhibitions, 1)[0];
+const recentPosts = newestPosts<Post>([...activities, ...exhibitions], 6);
 ---
 
 <BaseLayout title="IPZA | 부경대학교 사진 동아리 입자" description="부경대학교 사진 동아리 입자(IPZA)의 소개, 갤러리, 월별 일정을 만나보세요.">

@@ -1,0 +1,269 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="일정 관리 | IPZA" description="입자 운영진의 월별 일정 관리 화면입니다.">
+  <section data-admin-schedule class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+    <p class="text-xs font-black tracking-[0.2em] text-[var(--accent)]">ADMIN / SCHEDULE</p>
+    <h1 class="mt-5 text-4xl font-black tracking-[-0.07em] text-[var(--ink)] sm:text-5xl">일정 관리</h1>
+    <p class="mt-5 text-sm leading-7 text-[var(--muted)]">운영진 계정으로 로그인한 뒤 일정을 관리할 수 있습니다. 로그인 상태는 이 페이지를 새로 열면 다시 확인해야 합니다.</p>
+
+    <form data-login-form class="mt-10 max-w-md border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+      <h2 class="text-2xl font-black text-[var(--ink)]">운영진 로그인</h2>
+      <div class="mt-6 space-y-5">
+        <label class="block text-sm font-bold text-[var(--ink)]">아이디
+          <input data-login-username type="text" required autocomplete="username" class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+        </label>
+        <label class="block text-sm font-bold text-[var(--ink)]">비밀번호
+          <input data-login-password type="password" required autocomplete="current-password" class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+        </label>
+      </div>
+      <button data-login-submit type="submit" class="mt-6 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--bg)] disabled:opacity-50">로그인</button>
+      <p data-login-status role="status" class="mt-4 text-sm text-[var(--muted)]"></p>
+    </form>
+
+    <div data-admin-content class="hidden">
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4 text-sm text-[var(--ink)]">
+        <p><strong data-admin-username></strong> 계정으로 로그인했습니다.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/admin/activities/" class="border border-[var(--line)] px-4 py-2 font-bold">활동 관리</a>
+          <a href="/admin/exhibitions/" class="border border-[var(--line)] px-4 py-2 font-bold">전시 관리</a>
+          <a href="/admin/photos/" class="border border-[var(--line)] px-4 py-2 font-bold">사진 관리</a>
+          <button data-logout type="button" class="border border-[var(--line)] px-4 py-2 font-bold">로그아웃</button>
+        </div>
+      </div>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <form data-event-form class="border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+        <h2 data-form-heading class="text-2xl font-black text-[var(--ink)]">일정 등록</h2>
+        <div class="mt-6 space-y-5">
+          <label class="block text-sm font-bold text-[var(--ink)]">날짜
+            <input data-event-date type="date" required class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+          </label>
+          <label class="block text-sm font-bold text-[var(--ink)]">제목
+            <input data-event-title type="text" required maxlength="200" class="mt-2 block w-full border border-[var(--line)] bg-[var(--bg)] px-4 py-3 font-normal text-[var(--ink)]" />
+          </label>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button data-submit type="submit" class="border border-[var(--ink)] bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--bg)] disabled:opacity-50">등록</button>
+          <button data-cancel-edit type="button" hidden class="border border-[var(--line)] px-5 py-3 text-sm font-bold text-[var(--ink)]">수정 취소</button>
+        </div>
+        <p data-write-status role="status" class="mt-4 text-sm text-[var(--muted)]"></p>
+      </form>
+
+      <div class="border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 class="text-2xl font-black text-[var(--ink)]">등록된 일정</h2>
+          <label class="text-sm font-bold text-[var(--ink)]">조회할 월
+            <input data-list-month type="month" class="mt-2 block border border-[var(--line)] bg-[var(--bg)] px-3 py-2 font-normal text-[var(--ink)]" />
+          </label>
+        </div>
+        <p data-list-status role="status" class="mt-5 text-sm text-[var(--muted)]">일정을 불러오는 중입니다.</p>
+        <ul data-event-list class="mt-5 divide-y divide-[var(--line)]"></ul>
+      </div>
+    </div>
+    </div>
+    <a href="/schedule/" class="mt-10 inline-block text-sm font-bold text-[var(--ink)] underline underline-offset-4">공개 달력 보기 ↗</a>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getSeoulYearMonth, type ScheduleEvent } from '../../../data/schedule';
+
+  const apiBaseUrl = (import.meta.env.PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
+  const root = document.querySelector<HTMLElement>('[data-admin-schedule]');
+
+  if (root) {
+    const loginForm = root.querySelector<HTMLFormElement>('[data-login-form]')!;
+    const loginUsername = root.querySelector<HTMLInputElement>('[data-login-username]')!;
+    const loginPassword = root.querySelector<HTMLInputElement>('[data-login-password]')!;
+    const loginButton = root.querySelector<HTMLButtonElement>('[data-login-submit]')!;
+    const loginStatus = root.querySelector<HTMLElement>('[data-login-status]')!;
+    const adminContent = root.querySelector<HTMLElement>('[data-admin-content]')!;
+    const adminUsername = root.querySelector<HTMLElement>('[data-admin-username]')!;
+    const logoutButton = root.querySelector<HTMLButtonElement>('[data-logout]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-event-form]')!;
+    const dateInput = root.querySelector<HTMLInputElement>('[data-event-date]')!;
+    const titleInput = root.querySelector<HTMLInputElement>('[data-event-title]')!;
+    const monthInput = root.querySelector<HTMLInputElement>('[data-list-month]')!;
+    const submitButton = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const cancelButton = root.querySelector<HTMLButtonElement>('[data-cancel-edit]')!;
+    const formHeading = root.querySelector<HTMLElement>('[data-form-heading]')!;
+    const writeStatus = root.querySelector<HTMLElement>('[data-write-status]')!;
+    const listStatus = root.querySelector<HTMLElement>('[data-list-status]')!;
+    const eventList = root.querySelector<HTMLUListElement>('[data-event-list]')!;
+    const { year, monthIndex } = getSeoulYearMonth();
+    monthInput.value = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+    dateInput.value = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    let editingId: number | null = null;
+    let requestVersion = 0;
+    let accessToken: string | null = null;
+
+    function showLogin(message = '') {
+      accessToken = null;
+      adminContent.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      loginPassword.value = '';
+      loginStatus.textContent = message;
+      eventList.replaceChildren();
+      resetEdit();
+    }
+
+    function resetEdit() {
+      editingId = null;
+      formHeading.textContent = '일정 등록';
+      submitButton.textContent = '등록';
+      cancelButton.hidden = true;
+      titleInput.value = '';
+    }
+
+    async function sendWrite(method: 'POST' | 'PUT' | 'DELETE', path: string, payload?: { date: string; title: string }) {
+      if (!accessToken) throw new Error('로그인해 주세요.');
+      const response = await fetch(`${apiBaseUrl}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${accessToken}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          showLogin('로그인이 만료됐습니다. 다시 로그인해 주세요.');
+          throw new Error('로그인이 만료됐습니다.');
+        }
+        throw new Error(`일정 저장에 실패했습니다. (${response.status})`);
+      }
+    }
+
+    function renderEvents(events: ScheduleEvent[]) {
+      eventList.replaceChildren();
+      if (events.length === 0) {
+        listStatus.textContent = '이 달에 등록된 일정이 없습니다.';
+        return;
+      }
+      listStatus.textContent = `${events.length}개의 일정`;
+      for (const event of events) {
+        const row = document.createElement('li');
+        row.className = 'flex flex-wrap items-center justify-between gap-3 py-4';
+        const label = document.createElement('p');
+        label.className = 'min-w-0 text-sm text-[var(--ink)]';
+        const date = document.createElement('time');
+        date.dateTime = event.date;
+        date.className = 'mr-3 font-bold';
+        date.textContent = event.date;
+        label.append(date, document.createTextNode(event.title));
+        const actions = document.createElement('div');
+        actions.className = 'flex gap-2';
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--ink)]';
+        editButton.textContent = '수정';
+        editButton.addEventListener('click', () => {
+          editingId = event.id;
+          dateInput.value = event.date;
+          titleInput.value = event.title;
+          formHeading.textContent = '일정 수정';
+          submitButton.textContent = '수정 저장';
+          cancelButton.hidden = false;
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          titleInput.focus();
+        });
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--ink)]';
+        deleteButton.textContent = '삭제';
+        deleteButton.addEventListener('click', async () => {
+          if (!window.confirm(`'${event.title}' 일정을 삭제할까요?`)) return;
+          deleteButton.disabled = true;
+          try {
+            await sendWrite('DELETE', `/api/schedule/${event.id}`);
+            if (editingId === event.id) resetEdit();
+            writeStatus.textContent = '일정을 삭제했습니다.';
+            await loadEvents();
+          } catch (error) {
+            writeStatus.textContent = error instanceof Error ? error.message : '일정을 삭제하지 못했습니다.';
+            deleteButton.disabled = false;
+          }
+        });
+        actions.append(editButton, deleteButton);
+        row.append(label, actions);
+        eventList.append(row);
+      }
+    }
+
+    async function loadEvents() {
+      const currentRequest = ++requestVersion;
+      listStatus.textContent = '일정을 불러오는 중입니다.';
+      eventList.replaceChildren();
+      try {
+        const [year, month] = monthInput.value.split('-');
+        const response = await fetch(`${apiBaseUrl}/api/schedule?${new URLSearchParams({ year, month: String(Number(month)) })}`);
+        if (!response.ok) throw new Error(`일정 조회 실패: ${response.status}`);
+        const events: ScheduleEvent[] = await response.json();
+        if (!Array.isArray(events)) throw new Error('잘못된 일정 응답');
+        if (currentRequest === requestVersion) renderEvents(events);
+      } catch {
+        if (currentRequest === requestVersion) listStatus.textContent = '일정을 불러오지 못했습니다.';
+      }
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loginButton.disabled = true;
+      loginStatus.textContent = '';
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/admin/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: loginUsername.value.trim(), password: loginPassword.value }),
+        });
+        if (!response.ok) throw new Error(response.status === 401 ? '아이디 또는 비밀번호를 확인해 주세요.' : response.status === 429 ? '로그인 시도가 많습니다. 1분 뒤 다시 시도해 주세요.' : `로그인에 실패했습니다. (${response.status})`);
+        const result: { access_token: string; username: string } = await response.json();
+        accessToken = result.access_token;
+        adminUsername.textContent = result.username;
+        loginPassword.value = '';
+        loginForm.classList.add('hidden');
+        adminContent.classList.remove('hidden');
+        await loadEvents();
+      } catch (error) {
+        loginStatus.textContent = error instanceof Error ? error.message : '로그인에 실패했습니다.';
+      } finally {
+        loginButton.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
+      if (!accessToken) return;
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/admin/logout`, { method: 'POST', headers: { Authorization: `Bearer ${accessToken}` } });
+        if (!response.ok && response.status !== 401) throw new Error('로그아웃에 실패했습니다. 다시 시도해 주세요.');
+        showLogin('로그아웃했습니다.');
+      } catch (error) {
+        writeStatus.textContent = error instanceof Error ? error.message : '로그아웃에 실패했습니다.';
+      } finally {
+        logoutButton.disabled = false;
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      writeStatus.textContent = '';
+      try {
+        const date = dateInput.value;
+        const title = titleInput.value.trim();
+        if (!title) throw new Error('제목을 입력해 주세요.');
+        await sendWrite(editingId === null ? 'POST' : 'PUT', editingId === null ? '/api/schedule' : `/api/schedule/${editingId}`, { date, title });
+        writeStatus.textContent = editingId === null ? '일정을 등록했습니다.' : '일정을 수정했습니다.';
+        resetEdit();
+        monthInput.value = date.slice(0, 7);
+        await loadEvents();
+      } catch (error) {
+        writeStatus.textContent = error instanceof Error ? error.message : '일정을 저장하지 못했습니다.';
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+    cancelButton.addEventListener('click', resetEdit);
+    monthInput.addEventListener('change', () => void loadEvents());
+  }
+</script>
